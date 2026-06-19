@@ -36,3 +36,7 @@ User experience is improved by including Leaflet.markercluster, Leaflet.easyButt
 A nav bar with a select tag for the countries is on the top of the application, user can select a country from the dropdown list. After a country is selected, the map will locate the country and show the country border, it will show the country info in the modal overlay. The country info includes interesting facts and geodata.
 Alternatively, user can select a country directly from the map, the map will show the country border and show the country info in the modal overlay.
 On loading, the system should be able to determine the current location of the device and display a map highlighting the country that the user is currently in. This may be achieved using the JavaScript navigator command.
+
+<img src="./img/gazetteer-01.jpg" alt="isolated" width="200"/>
+<img src="./img/gazetteer-02.jpg" alt="isolated" width="200"/>
+<img src="./img/gazetteer-03.jpg" alt="isolated" width="200"/>

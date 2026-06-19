@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Disable cache -->
+    <meta http-equiv="cache-control" content="no-cache" />
+    <meta http-equiv="expires" content="0" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <!-- Site Icon -->
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./favicon/apple-touch-icon.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="./favicon/favicon-32x32.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="./favicon/favicon-16x16.png"
+    />
+    <link rel="manifest" href="./favicon/site.webmanifest" />
+    <title>Gazetteer</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="./libs/css/leaflet/leaflet-1.9.4.css" />
+    <!-- Leaflet MarkerCluster CSS -->
+    <link rel="stylesheet" href="./libs/css/markercluster-1.4.1.default.css" />
+    <link rel="stylesheet" href="./libs/css/markercluster-1.4.1.css" />
+    <!-- Leaflet Extra Markers CSS -->
+    <link
+      rel="stylesheet"
+      href="./libs/css/extra-markers/leaflet.extra-markers-1.2.1.min.css"
+    />
+    <!-- Font Awesome CSS -->
+    <link
+      rel="stylesheet"
+      href="./libs/css/font-awesome/css/font-awesome-6.7.2.min.css"
+    />
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="./libs/css/bootstrap-5.3.6.min.css" />
+    <!-- Leaflet EasyButton CSS -->
+    <link rel="stylesheet" href="./libs/css/easy-button.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./index.css" />
+  </head>
+  <body>
+    <span id="selectContainer" class="col-auto">
+      <select id="countrySelect" class="form-select shadow-sm">
+        <!-- populate from an AJAX CALL to a PHP routine that returns a JSON object that is an array of just ISO codes and names from countryBorders.geo.json -->
+        <option value="null">- Select a Country -</option>
+        <!-- <option value="AF">Afghanistan</option> -->
+      </select>
+    </span>
+
+    <div id="websitePreLoad"></div>
+
+    <div id="map"></div>
+
+    <!-- Country Info Modal Layout -->
+
+    <div
+      id="countryInfoModal"
+      class="modal"
+      data-bs-backdrop="false"
+      tabindex="-1"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content shadow">
+          <div class="modal-header bg-success bg-gradient text-white">
+            <h5 class="modal-title">At a Glance</h5>
+            <button
+              id="closeCountryInfoModal"
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div id="countryInfoModalPreLoad"></div>
+            <img src="" id="countryFlag" class="mx-auto d-block" />
+            <p class="text-center">
+              Country Name: <span id="countryName" class="fw-bold"></span>
+            </p>
+
+            <table class="table table-striped">
+              <tr>
+                <td class="text-center">
+                  <i class="fa-solid fa-flag fa-xl text-success"></i>
+                </td>
+
+                <td>Capital</td>
+
+                <td class="text-end">
+                  <span id="capital" class="fw-bold"></span>
+                </td>
+              </tr>
+              <tr>
+                <td class="text-center">
+                  <i class="fa-solid fa-globe fa-xl text-success"></i>
+                </td>
+
+                <td>Region</td>
+
+                <td class="text-end">
+                  <span id="region" class="fw-bold"></span>
+                </td>
+              </tr>
+              <tr>
+                <td class="text-center">
+                  <i class="fa-solid fa-map fa-xl text-success"></i>
+                </td>
+
+                <td>Subregion</td>
+
+                <td class="text-end">
+                  <span id="subregion" class="fw-bold"></span>
+                </td>
+              </tr>
+              <tr>
+                <td class="text-center">
+                  <i class="fa-solid fa-book fa-xl text-success"></i>
+                </td>
+
+                <td>Languages</td>
+
+                <td class="text-end">
+                  <span id="languages" class="fw-bold"></span>
+                </td>
+              </tr>
+              <tr>
+                <td class="text-center">
+                  <i class="fa-solid fa-users fa-xl text-success"></i>
+                </td>
+
+                <td>Population</td>
+
+                <td class="text-end">
+                  <span id="population" class="fw-bold"></span>
+                </td>
+              </tr>
+              <tr>
+                <td class="text-center">
+                  <i class="fa-solid fa-chart-area fa-xl text-success"></i>
+                </td>
+
+                <td>Country Area</td>
+
+                <td class="text-end">
+                  <span id="area" class="fw-bold"></span
+                  ><span class="fw-bold"> km<sup>2</sup></span>
+                </td>
+              </tr>
+              <tr>
+                <td class="text-center">
+                  <i class="fa-solid fa-dollar-sign fa-xl text-success"></i>
+                </td>
+
+                <td>Currency Symbol</td>
+
+                <td class="text-end">
+                  <span id="currencySymbol" class="fw-bold"></span>
+                </td>
+              </tr>
+              <tr>
+                <td class="text-center">
+                  <i class="fa-solid fa-dollar-sign fa-xl text-success"></i>
+                </td>
+
+                <td>Currency Name</td>
+
+                <td class="text-end">
+                  <span id="currencyName" class="fw-bold"></span>
+                </td>
+              </tr>
+              <tr>
+                <td class="text-center">
+                  <i class="fa-solid fa-shield fa-xl text-success"></i>
+                </td>
+
+                <td>Coat of Arms</td>
+
+                <td class="text-end">
+                  <img src="" id="coatOfArms" />
+                </td>
+              </tr>
+            </table>
+          </div>
+          <div class="modal-footer">
+            <button
+              id="closeCountryInfoModalBottom"
+              type="button"
+              class="btn btn-outline-success btn-sm"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weather Modal Layout -->
+
+    <div id="weatherModal" class="modal" data-bs-backdrop="false" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content shadow">
+          <div class="modal-header bg-success bg-gradient text-white">
+            <h5 id="weatherModalTitle" class="modal-title"></h5>
+            <button
+              id="closeWeatherModal"
+              type="button"
+              class="btn-close btn-close-white"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div id="weatherModalPreLoad"></div>
+            <div class="row">
+              <div class="col border mt-1 ms-3 me-3 mb-2">
+                <p class="text-center fw-bold pt-2">Current Weather</p>
+                <div class="row">
+                  <div class="row">
+                    <div class="col text-center">
+                      <p class="fw-bold fs-6 mt-3">
+                        <span id="currentWeather"></span>
+                      </p>
+                    </div>
+                    <div class="col text-center">
+                      <img
+                        id="currentWeatherImg"
+                        class="mt-0"
+                        src=""
+                        alt=""
+                        title=""
+                      />
+                    </div>
+                    <div class="col text-center">
+                      <p class="fw-bold fs-4 mb-0">
+                        <span id="currentTemperatureMax"></span>°C
+                      </p>
+                      <p class="fs-5 mt-0 text-secondary">
+                        <span id="currentTemperatureMin"></span>°C
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col border mt-2 ms-3 me-3 mb-0">
+                <div class="row">
+                  <div class="col text-center">
+                    <p class="fw-bold pt-2">
+                      <span id="DateIndex1"></span>
+                    </p>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col text-center">
+                    <img id="weatherImgIndex1" src="" alt="" title="" />
+                  </div>
+                  <div class="col text-center">
+                    <p class="fw-bold fs-4 mb-0">
+                      <span id="temperatureMaxIndex1"></span>°C
+                    </p>
+                    <p class="fs-5 mt-0 text-secondary">
+                      <span id="temperatureMinIndex1"></span>°C
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="col border mt-2 ms-1 me-3 mb-0">
+                <div class="row">
+                  <div class="col text-center">
+                    <p class="fw-bold pt-2">
+                      <span id="DateIndex2"></span>
+                    </p>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col text-center">
+                    <img id="weatherImgIndex2" src="" alt="" title="" />
+                  </div>
+
+                  <div class="col text-center">
+                    <p class="fw-bold fs-4 mb-0">
+                      <span id="temperatureMaxIndex2"></span>°C
+                    </p>
+                    <p class="fs-5 mt-0 text-secondary">
+                      <span id="temperatureMinIndex2"></span>°C
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <p class="fs-6 fw-light">
+              Last Updated: <span id="weatherLastUpdated"></span>
+            </p>
+            <button
+              id="closeWeatherModalBottom"
+              type="button"
+              class="btn btn-outline-success btn-sm"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Country currency Modal Layout -->
+
+    <div
+      id="currencyModal"
+      class="modal"
+      data-bs-backdrop="false"
+      tabindex="-1"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content shadow">
+          <div class="modal-header bg-success bg-gradient text-white">
+            <h5 class="modal-title">Currency</h5>
+            <button
+              id="closeCurrencyModal"
+              type="button"
+              class="btn-close btn-close-white"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div id="currencyModalPreLoad"></div>
+            <p class="text-center">
+              Currency Name: <span id="currencyName2" class="fw-bold"></span>
+            </p>
+
+            <p class="text-center">
+              Exchange Rate: <span id="exchangeRate" class="fw-bold"></span>
+              <span id="currency" class="fw-bold"></span>
+            </p>
+
+            <form>
+              <div class="form-floating mb-3">
+                <input
+                  id="fromAmount1"
+                  type="number"
+                  class="form-control"
+                  value="1"
+                  min="1"
+                  step="1"
+                />
+                <label>From USD</label>
+              </div>
+              <div class="form-floating mb-3">
+                <select id="exchangeRateSelect1" class="form-select"></select>
+                <label for="exchangeRateSelect1">Convert To</label>
+              </div>
+              <div class="form-floating">
+                <input
+                  id="toAmount1"
+                  type="text"
+                  class="form-control"
+                  disabled
+                />
+                <label for="toAmount1">Result</label>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              id="closeCurrencyModalBottom"
+              type="button"
+              class="btn btn-outline-success btn-sm"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Country Wikipedia Modal Layout -->
+
+    <div
+      id="wikipediaModal"
+      class="modal"
+      data-bs-backdrop="false"
+      tabindex="-1"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content shadow">
+          <div class="modal-header bg-success bg-gradient text-white">
+            <h5 class="modal-title">Wikipedia</h5>
+            <button
+              id="closeWikipediaModal"
+              type="button"
+              class="btn-close btn-close-white"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div id="wikipediaModalPreLoad"></div>
+            <p class="text-center">
+              Country Summary <span id="countryFlagIcon1"></span>
+            </p>
+            <p class="text-center">
+              <span id="countrySummary" class="fw-bold"></span>
+            </p>
+            <br />
+            <p class="text-center">
+              Country Flag Details <span id="countryFlagIcon2"></span>
+            </p>
+            <p class="text-center">
+              <span id="countryFlagDetails" class="fw-bold"></span>
+            </p>
+
+            <p class="text-center">
+              <a id="countryWikipediaUrl" href="" target="_blank"
+                >Read More in Wikipedia</a
+              >
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button
+              id="closeWikipediaModalBottom"
+              type="button"
+              class="btn btn-outline-success btn-sm"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Country News Modal Layout -->
+
+    <div id="newsModal" class="modal" data-bs-backdrop="false" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content shadow">
+          <div class="modal-header bg-success bg-gradient text-white">
+            <h5 class="modal-title">News</h5>
+            <button
+              id="closeNewsModal"
+              type="button"
+              class="btn-close btn-close-white"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div id="newsModalPreLoad"></div>
+            <div>
+              <p id="newsTitle0" class="fw-bold"></p>
+              <p id="newsContent0"></p>
+              <img src="" id="newsImage0" class="mx-auto d-block" />
+              <br />
+              <a href="" target="_blank" id="newsUrl0">Read More</a>
+            </div>
+            <br />
+            <hr />
+            <br />
+            <div>
+              <p id="newsTitle1" class="fw-bold"></p>
+              <p id="newsContent1"></p>
+              <img src="" id="newsImage1" class="mx-auto d-block" />
+              <br />
+              <a href="" target="_blank" id="newsUrl1">Read More</a>
+            </div>
+            <br />
+            <hr />
+            <br />
+            <div>
+              <p id="newsTitle2" class="fw-bold"></p>
+              <p id="newsContent2"></p>
+              <img src="" id="newsImage2" class="mx-auto d-block" />
+              <br />
+              <a href="" target="_blank" id="newsUrl2">Read More</a>
+            </div>
+            <br />
+            <hr />
+            <br />
+            <div>
+              <p id="newsTitle3" class="fw-bold"></p>
+              <p id="newsContent3"></p>
+              <img src="" id="newsImage3" class="mx-auto d-block" />
+              <br />
+              <a href="" target="_blank" id="newsUrl3">Read More</a>
+            </div>
+            <br />
+            <hr />
+            <br />
+            <div>
+              <p id="newsTitle4" class="fw-bold"></p>
+              <p id="newsContent4"></p>
+              <img src="" id="newsImage4" class="mx-auto d-block" />
+              <br />
+              <a href="" target="_blank" id="newsUrl4">Read More</a>
+            </div>
+            <br />
+            <hr />
+            <br />
+            <div>
+              <p id="newsTitle5" class="fw-bold"></p>
+              <p id="newsContent5"></p>
+              <img src="" id="newsImage5" class="mx-auto d-block" />
+              <br />
+              <a href="" target="_blank" id="newsUrl5">Read More</a>
+            </div>
+            <br />
+            <hr />
+            <br />
+            <div>
+              <p id="newsTitle6" class="fw-bold"></p>
+              <p id="newsContent6"></p>
+              <img src="" id="newsImage6" class="mx-auto d-block" />
+              <br />
+              <a href="" target="_blank" id="newsUrl6">Read More</a>
+            </div>
+            <br />
+            <hr />
+            <br />
+            <div>
+              <p id="newsTitle7" class="fw-bold"></p>
+              <p id="newsContent7"></p>
+              <img src="" id="newsImage7" class="mx-auto d-block" />
+              <br />
+              <a href="" target="_blank" id="newsUrl7">Read More</a>
+            </div>
+            <br />
+            <hr />
+            <br />
+            <div>
+              <p id="newsTitle8" class="fw-bold"></p>
+              <p id="newsContent8"></p>
+              <img src="" id="newsImage8" class="mx-auto d-block" />
+              <br />
+              <a href="" target="_blank" id="newsUrl8">Read More</a>
+            </div>
+            <br />
+            <hr />
+            <br />
+            <div>
+              <p id="newsTitle9" class="fw-bold"></p>
+              <p id="newsContent9"></p>
+              <img src="" id="newsImage9" class="mx-auto d-block" />
+              <br />
+              <a href="" target="_blank" id="newsUrl9">Read More</a>
+            </div>
+            <br />
+          </div>
+          <div class="modal-footer">
+            <button
+              id="closeNewsModalBottom"
+              type="button"
+              class="btn btn-outline-success btn-sm"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Country Snapshot Modal Layout -->
+
+    <div
+      id="snapshotModal"
+      class="modal"
+      data-bs-backdrop="false"
+      tabindex="-1"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content shadow">
+          <div class="modal-header bg-success bg-gradient text-white">
+            <h5 class="modal-title">Country Snapshot</h5>
+            <button
+              id="closeSnapshotModal"
+              type="button"
+              class="btn-close btn-close-white"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div id="snapshotModalPreLoad"></div>
+            <p id="countryImgTitle0"></p>
+            <img src="" id="countryImg0" class="mx-auto d-block" />
+            <br />
+            <hr />
+            <br />
+            <p id="countryImgTitle1"></p>
+            <img src="" id="countryImg1" class="mx-auto d-block" />
+            <br />
+            <hr />
+            <br />
+            <p id="countryImgTitle2"></p>
+            <img src="" id="countryImg2" class="mx-auto d-block" />
+            <br />
+            <hr />
+            <br />
+            <p id="countryImgTitle3"></p>
+            <img src="" id="countryImg3" class="mx-auto d-block" />
+            <br />
+            <hr />
+            <br />
+            <p id="countryImgTitle4"></p>
+            <img src="" id="countryImg4" class="mx-auto d-block" />
+
+            <br />
+          </div>
+          <div class="modal-footer">
+            <button
+              id="closeSnapshotModalBottom"
+              type="button"
+              class="btn btn-outline-success btn-sm"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="./libs/js/leaflet-1.9.4.js"></script>
+    <!-- jQuery -->
+    <script src="./libs/js/jquery-3.7.1.min.js"></script>
+    <!-- Leaflet MarkerCluster JS -->
+    <script src="./libs/js/leaflet.markercluster-1.4.1.js"></script>
+    <!-- Leaflet Extra Markers JS -->
+    <script src="./libs/js/leaflet.extra-markers-1.2.1.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="./libs/js/bootstrap-5.3.6.min.js"></script>
+    <!-- Leaflet EasyButton JS -->
+    <script src="./libs/js/easy-button.js"></script>
+    <!-- Date JS -->
+    <script src="./libs/js/date.js"></script>
+    <!-- Numeral JS -->
+    <script src="./libs/js/numeral-2.0.6.min.js"></script>
+    <!-- Custom JS -->
+    <script src="./script.js"></script>
+  </body>
+</html>
